@@ -2,15 +2,17 @@
 
 I started with a simple question. When someone loses a game of online chess, under what conditions does the game end in resignation rather than checkmate or a loss on time? I could count resignations directly, but a count would tell me little about how resignation varies across players or games. For that, I needed to decide which games belonged in each comparison and what to divide by.
 
-This is an exploratory study of completed Lichess games. Each observation is one game. The dataset records the ending, ratings, time control and moves, so I can compare patterns in those fields. It has no record of a player's reasons for resigning. The question is about associations in this sample. I used descriptive statistics and contingency tables because the goal was to compare observed groups and explain the results. There is no prediction task that would require a machine learning model.
+This is an exploratory study of completed Lichess games. Each observation is one game. The dataset records the ending, ratings, time control and moves, so I can compare patterns in those fields. It has no record of a player's reasons for resigning. A separate prediction exercise tests what can be learned from information known before play. The intended reader is a chess-platform analyst deciding which patterns merit further study.
 
-[Russian beginner’s guide with worked examples](docs/START_HERE_RU.md)
+[Final report (PDF)](reports/Final_Report.pdf) · [Presentation (PowerPoint)](reports/chess_presentation.pptx) · [Russian beginner’s guide with worked examples](docs/START_HERE_RU.md)
 
 ## 1. Start with a dataset that records how games end
 
 I used the [Chess Game Dataset from Kaggle](https://www.kaggle.com/datasets/datasnaek/chess) because `victory_status` records resignation separately from checkmate, timeout and draw. I also needed `winner`, both players' ratings, `turns` and `increment_code` to make the comparisons. The original file contains **20,058 rows and 16 columns**. Keeping the [raw CSV](data/raw/games.csv) intact means the checks and transformations can be repeated from the same input. Its MD5 checksum is `22a652ce21b9ecc314b979cf6b28d463`.
 
-I put the work in a [Jupyter notebook](notebooks/chess_analysis.ipynb) so the code, intermediate tables and plots can be read in execution order. Pandas handles the table operations, NumPy is used to derive values from columns, and Matplotlib and Seaborn produce the plots. SciPy calculates the tests. The notebook also creates the YData Profiling report before it changes the source table.
+The Kaggle publisher lists the data under CC0. The recorded start dates span 17 August 2013 through 4 September 2017 UTC. This is a selection of Lichess games, with uneven coverage over time. The original API extraction date is unspecified.
+
+I put the work in a [Jupyter notebook](notebooks/chess_analysis.ipynb) so the code, intermediate tables and plots can be read in execution order. Pandas handles the table operations, NumPy is used to derive values from columns, and Matplotlib and Seaborn produce the plots. SciPy calculates the tests and scikit-learn handles the prediction exercise. The notebook also creates the YData Profiling report before it changes the source table.
 
 ## 2. Profile the raw file before deciding what to clean
 
@@ -45,6 +47,8 @@ Comparing raw counts across rating or time-control groups would mostly tell me w
 | Do resignation rates differ by the loser's rating? | Resignations divided by all games with a winner in each loser rating group | [Loser rating](reports/figures/03_loser_rating.png) |
 | Does the gap between winner and loser ratings matter? | The same rate, grouped by the signed gap rather than the loser's rating alone | [Winner's rating advantage](reports/figures/04_rating_advantage.png) |
 | How do resignation and time losses vary by control? | Both counts divided by all games with a winner in each time-control category. Checkmates remain in the denominator | [Time control](reports/figures/05_time_control.png) |
+| How does game length vary with average rating? | All cleaned games in a density plot with a descriptive trend | [Rating and length](reports/figures/06_rating_and_length.png) |
+| How much of the sample comes from each quarter? | All cleaned games grouped by UTC start quarter. Rate markers require at least 100 games per quarter | [Quarterly coverage](reports/figures/07_quarterly_coverage.png) |
 
 Resignation was the most common ending, at **56.0%** of all unique games. The median game length among resignations was **50 half-moves**. Among games with a winner, the resignation rate rose from **49.2%** below a loser rating of 1200 to **75.0%** at 2100 and above.
 
@@ -53,10 +57,25 @@ Resignation was the most common ending, at **56.0%** of all unique games. The me
 The comparisons use categorical groups and categorical outcomes, so I used contingency tables and chi-square tests of independence. The notebook reports p-values alongside **Cramér's V**, which describes the strength of association. I used a significance threshold of 0.05 and checked the observed rates separately for direction. A chi-square test can detect differences across categories, but it does not test for an ordered trend by itself.
 
 1. **Lower-rated losers resign less often.** Rates increased across the five observed rating groups. The overall association test gave `p ≈ 7.44e-83` and `V ≈ 0.146`. The table shows the direction, while the test evaluates whether resignation and rating group are independent.
-2. **Players resign more often against higher-rated opponents.** In the notebook's pooled comparison, the resignation rate was **58.4%** when the winner was higher-rated and **59.2%** when the winner was lower-rated. Equal ratings were excluded. The test gave `p ≈ 0.289` and `V ≈ 0.008`. A follow-up check documented in the beginner's guide compares winners within each loser rating group. The higher-rated winner group had a higher resignation rate in all five groups. Using a common set of weights across those groups gives **59.8% vs. 56.8%**. This changes how I read the pooled result: the two samples differ in their mix of losing-player ratings, so the pooled test answers a narrower question.
+2. **Players resign more often against higher-rated opponents.** In the notebook's pooled comparison, the resignation rate was **58.4%** when the winner was higher-rated and **59.2%** when the winner was lower-rated. Equal ratings were excluded. The test gave `p ≈ 0.289` and `V ≈ 0.008`. The higher-rated winner group had a higher resignation rate within each loser-rating group. Using a common set of weights across those groups gives **59.8% vs. 56.8%**. The two samples differ in their mix of losing-player ratings. Both comparisons use the eventual winner and describe completed games.
 3. **Short time controls see more time losses than resignations.** The notebook compares the mix of resignations and time losses across short and long controls. The original wording also raises a distinct question about which ending is more frequent *within* short controls. There were four Blitz games with a winner and no Bullet or UltraBullet games with a winner. After excluding checkmate to compare only the two endings, the short group had **three resignations and zero time losses**. The expected counts were too small for a reliable chi-square approximation. The sample cannot settle either version of the question about short controls.
 
-## 7. Decide how far the results can be taken
+Repeated players weaken the independence assumption of Pearson's tests. I used dyadic standard errors for the overall rate and the H1 and H2 contrasts. They allow games to be dependent if they share a player across either color. The overall rate's 95% interval is **54.7% to 57.2%**. The H1 endpoint contrast is **25.8 percentage points** (95% interval **18.9 to 32.7**). The standardized H2 contrast is **3.0 percentage points** (95% interval **1.1 to 4.9**, conditional on the observed weights). The intervals assume games with no shared players are independent. [Dyadic variance method](https://doi.org/10.1093/pan/mpv018)
+
+## 7. Ask what can be predicted before play
+
+The two model targets are whether a game ends in resignation and how many half-moves it lasts. Both models use mean player rating, absolute rating gap, estimated clock seconds and rated status. The eventual winner, played moves and final game length are unavailable before play, so those fields stay outside the inputs.
+
+I excluded 516 IDs with conflicting recorded timestamps from the temporal experiment. The models trained on 14,744 earlier completed games and were evaluated on 3,852 games starting on or after 24 August 2017 UTC. One game crossed the cutoff. Scaling and tuning ran inside three expanding validation folds on training data.
+
+| Task | Baseline | Model | Holdout comparison |
+| --- | --- | --- | --- |
+| Resignation | Majority rule | Logistic regression | F1 **0.744 → 0.726**, ROC-AUC **0.500 → 0.570** |
+| Game length | Training mean | Ridge regression | MAE **26.56 → 26.23 half-moves** |
+
+The classifier ranks games slightly better than the constant baseline but loses F1 at the default threshold. The length model reduces the average absolute error by about a third of a half-move. The holdout covers only the last 12 calendar days and can contain players seen during training. [Model diagnostics](reports/figures/08_model_diagnostics.png) · [Computed results](reports/analysis_results.json)
+
+## 8. Decide how far the results can be taken
 
 The clearest pattern in this sample is the rise in resignation rates across loser rating groups. The opponent comparison shows why it matters to check the makeup of the groups before making a broad claim. The time-control comparison shows a different problem: a percentage based on four games can look precise even when it has little evidence behind it.
 
@@ -79,4 +98,4 @@ In Jupyter, select **Kernel → Restart Kernel and Run All Cells**. The notebook
 python -m jupyter nbconvert --execute --to notebook --inplace --ExecutePreprocessor.timeout=1200 notebooks/chess_analysis.ipynb
 ```
 
-The run regenerates the cleaned CSV, profiling HTML and five PNG figures. The profiling cell takes longer than the other cells and may emit a package deprecation notice. [Pinned dependencies](requirements.txt) · [Defense notes](reports/defense.md) · [Presentation outline](reports/presentation_outline.md)
+The run regenerates the cleaned CSV, profiling HTML, eight PNG figures and the JSON results. The profiling cell takes longer than the other cells and may emit a package deprecation notice. The notebook sets seed `43` and resolves paths relative to the project. [Pinned dependencies](requirements.txt) · [Defense notes](reports/defense.md) · [Presentation outline](reports/presentation_outline.md)
