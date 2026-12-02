@@ -1,0 +1,15 @@
+metric,value
+raw_rows,20058
+raw_columns,16
+missing_raw_cells,0
+exact_duplicate_rows,429
+repeated_id_occurrences_raw,945
+conflicting_analysis_ids,0
+additional_duplicate_rows_removed,516
+invalid_rows_removed,0
+cleaned_rows,19113
+decisive_games,18225
+draws_recorded_as_outoftime,42
+turns_iqr_flags,428
+white_rating_iqr_flags,135
+black_rating_iqr_flags,91

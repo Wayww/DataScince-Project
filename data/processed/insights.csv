@@ -1,0 +1,93 @@
+field,value
+raw_games,20058
+games,19113
+decisive_games,18225
+outcomes/resign,10695
+outcomes/mate,5974
+outcomes/outoftime,1598
+outcomes/draw,846
+first_date,"""2013-08-17"""
+last_date,"""2017-09-04"""
+rating_length_correlation,0.16098940204121884
+length_summary/0.25,33.0
+length_summary/0.5,50.0
+length_summary/0.75,70.0
+rating_groups/<1200/rate,0.492133726647001
+rating_groups/<1200/games,2034
+rating_groups/1200–1499/rate,0.5262240808503224
+rating_groups/1200–1499/games,5739
+rating_groups/1500–1799/rate,0.6026480430670741
+rating_groups/1500–1799/games,6873
+rating_groups/1800–2099/rate,0.6999671376930661
+rating_groups/1800–2099/games,3043
+rating_groups/2100+/rate,0.75
+rating_groups/2100+/games,536
+time_counts/Blitz/resign,3
+time_counts/Blitz/outoftime,0
+time_counts/Blitz/mate,1
+time_counts/Rapid/resign,8967
+time_counts/Rapid/outoftime,1443
+time_counts/Rapid/mate,5129
+time_counts/Classical/resign,1725
+time_counts/Classical/outoftime,113
+time_counts/Classical/mate,844
+h1/p,7.438096150073883e-83
+h1/v,0.1460529280260294
+h1/gap/estimate,0.257866273352999
+h1/gap/se,0.03535409723273025
+h1/gap/low,0.18857351607092052
+h1/gap/high,0.32715903063507745
+h2/p,0.2891046958698026
+h2/v,0.007892662556223645
+h2/pooled/Stronger,0.5838778107764107
+h2/pooled/Weaker,0.5921662669864108
+h2/strata/Stronger/<1200,0.4958632101489244
+h2/strata/Stronger/1200–1499,0.5307342740971059
+h2/strata/Stronger/1500–1799,0.6163255117324014
+h2/strata/Stronger/1800–2099,0.7157296272899558
+h2/strata/Stronger/2100+,0.7970297029702971
+h2/strata/Weaker/<1200,0.4583333333333333
+h2/strata/Weaker/1200–1499,0.5130890052356021
+h2/strata/Weaker/1500–1799,0.5828759604829857
+h2/strata/Weaker/1800–2099,0.6837370242214533
+h2/strata/Weaker/2100+,0.7207207207207207
+h2/standardized/Stronger,0.5977342710809475
+h2/standardized/Weaker,0.56780076811787
+h2/adjusted_gap/estimate,0.029933502963077507
+h2/adjusted_gap/se,0.009579721715419475
+h2/adjusted_gap/low,0.011157593418939071
+h2/adjusted_gap/high,0.04870941250721594
+h3/eligible_short,3
+h3/short_endings/resign,3
+overall_ci/estimate,0.5595667870036101
+overall_ci/se,0.006301184536711834
+overall_ci/low,0.5472166922517142
+overall_ci/high,0.5719168817555059
+model/feature_names,"[""mean_rating"", ""rating_difference"", ""estimated_clock"", ""rated""]"
+model/train,14744
+model/test,3852
+model/cutoff,"""2017-08-24"""
+model/test_resign_rate,0.592159916926272
+model/excluded_for_timestamp_conflicts,516
+model/excluded_at_boundary,1
+model/classification/Majority baseline/Precision,0.592159916926272
+model/classification/Majority baseline/Recall,1.0
+model/classification/Majority baseline/F1,0.7438447741725094
+model/classification/Majority baseline/ROC-AUC,0.5
+model/classification/Logistic regression/Precision,0.6058030480656507
+model/classification/Logistic regression/Recall,0.9061814993423937
+model/classification/Logistic regression/F1,0.7261549271034604
+model/classification/Logistic regression/ROC-AUC,0.5698544503608394
+model/regression/Mean baseline/MAE,26.56211636716965
+model/regression/Mean baseline/RMSE,35.2651713367762
+model/regression/Mean baseline/R²,-0.037523386795492275
+model/regression/Ridge regression/MAE,26.229539842584742
+model/regression/Ridge regression/RMSE,34.2348398720963
+model/regression/Ridge regression/R²,0.022216959509043455
+model/matrices/Majority baseline,"[[0, 1571], [0, 2281]]"
+model/matrices/Logistic regression,"[[226, 1345], [214, 2067]]"
+model/best_class_params/logisticregression__C,0.01
+model/best_reg_params/ridge__alpha,100
+model/predicted_length_range,"[29.84833810183957, 80.48529123404515]"
+model/residual_quantiles,"[-42.000967416782636, -2.157319384046584, 69.24234743665166]"
+model/cv_sizes,"[[1224, 1321], [2545, 2563], [5107, 9636]]"

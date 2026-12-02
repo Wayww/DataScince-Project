@@ -1,0 +1,6 @@
+term,coefficient,unit
+intercept,28.387625193607843,half-moves
+mean_rating,0.02055996604101774,half-moves per input unit
+rating_difference,-0.021600890646775537,half-moves per input unit
+estimated_clock,-0.0006863879926132451,half-moves per input unit
+rated,3.736574383918206,half-moves per input unit
